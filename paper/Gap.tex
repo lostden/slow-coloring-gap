@@ -1,0 +1,780 @@
+% XeLaTeX with Times New Roman, or pdfLaTeX.
+\documentclass[12pt,reqno,a4paper]{amsart}
+\usepackage{amsmath,amssymb,iftex,booktabs,pict2e}
+\usepackage[a4paper,textwidth=155mm,textheight=238mm,centering]{geometry}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}[SmallCapsFont={Times New Roman Bold}]}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The order of the gap in balanced bipartite slow coloring},
+ pdfauthor={Manas Agarwal (project director)},pdfsubject={Graph coloring games}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\len}{\ell}
+\newcommand{\score}{\sigma}
+\begin{document}
+\title[The gap in bipartite slow coloring]{The order of the gap in balanced\\bipartite slow coloring}
+\author[Manas Agarwal]{Manas Agarwal\quad\textnormal{(project director)}}
+\address{Independent researcher, United States}
+\email{2manasagarwal@gmail.com}
+\date{29 December 2026}
+\subjclass[2020]{Primary 05C57, Secondary 05C15, 11J04}
+\keywords{slow coloring, sum-color cost, complete bipartite graph, rational approximation}
+\thanks{Manas Agarwal directed this project. OpenAI Codex developed the proofs,
+wrote the Lean formalization and drafted the paper. Details are given in the final section.}
+
+\begin{abstract}
+Let $\score(G)$ denote the score of the slow-coloring game under
+optimal play. We prove that $4n-\score(K_{n,n})$ has order
+$(n\log^2 n)^{1/3}$. The same order holds for the difference between
+$(p+q)^2n$ and $\score(K_{p^2n,q^2n})$ for fixed positive integers
+$p,q$. Painter can force this loss by exploiting the integrality of
+the two mark sizes. For the converse we construct a piecewise linear
+approximation to the square root, allocating more space to slopes
+that require larger marks. For all $1\le r\le s$ we also prove a
+lower bound of $s^{1/3}/8192$ on the gap below $r+s+2\sqrt{rs}$.
+The finite inequalities are formalized in Lean.
+\end{abstract}
+\maketitle
+
+\section{A gap smaller than the square root}
+
+In each round Lister marks a nonempty set of uncolored vertices
+and scores its size. Painter gives a new color to a nonempty
+independent subset of the mark. Lister maximizes the total and
+Painter minimizes it. The value of the game on $G$ is its
+\emph{sum-color cost} $\score(G)$.
+
+Mahoney, Puleo and West~\cite{MPW} proved that
+$\score(K_{r,s})\le r+s+2\sqrt{rs}$. They also reported an intriguing
+numerical observation. In the second arXiv version of their paper
+\cite[Section~5]{MPWa}, the gap below $4n$ on $K_{n,n}$ was within
+two points of $\sqrt n+\log_3 n$ throughout the range $1\le n\le1500$.
+Their conjecture concerned the leading term $4n$. Wu proved that
+term, as reported in \cite[Theorem~5.4]{MPW}. Indeed, his lower
+bound on the score is $r+s+u(r)u(s)$, where $u(t)$ is the largest
+integer $j$ with $j(j+1)/2\le t$. It gives a gap of order at most
+$\sqrt n$ on the diagonal. We determine the order of the gap.
+
+Write $F(r,s)=\score(K_{r,s})-r-s$ for the excess over the number
+of vertices. Define
+\[
+ T(r,s)=2\sqrt{rs},\qquad \Delta(r,s)=T(r,s)-F(r,s),
+ \qquad \len(n)=1+\lfloor\log_2 n\rfloor \quad(n\ge1).
+\]
+Thus $\Delta(n,n)=4n-\score(K_{n,n})$.
+
+\begin{theorem}\label{main}
+For every positive integer $n$,
+\begin{equation}\label{mainbd}
+ 2^{-27}(n\len(n)^2)^{1/3}\le \Delta(n,n)
+       \le 2^{39}(n\len(n)^2)^{1/3}.
+\end{equation}
+In particular, $\Delta(n,n)=\Theta((n\log^2 n)^{1/3})$.
+\end{theorem}
+
+The numerical fit in \cite{MPWa} therefore overestimates the gap by
+a factor tending to infinity. The constants in~\eqref{mainbd} are
+chosen to simplify the proof. We give exact scores in the last section.
+
+\newpage
+\begin{theorem}\label{rays}
+Fix positive integers $p,q$. Then
+\[
+ (p+q)^2 n-\score(K_{q^2n,p^2n})
+        =\Theta_{p,q}((n\log^2 n)^{1/3}).
+\]
+More precisely, choose any positive integer $k$ with $p\le kq$ and
+$q\le kp$. Put $m=k(pq)^2n$ and $D=\Delta(q^2n,p^2n)$. For $n\ge1$,
+\begin{equation}\label{raybd}
+ \frac{(m\len(m)^2)^{1/3}}{2^{27}kpq}
+   \le D \le 2^{39}pq(m\len(m)^2)^{1/3}.
+\end{equation}
+\end{theorem}
+
+A separate argument gives estimates without an arithmetic restriction
+on the aspect ratio. Write $H_r=\sum_{a=1}^r 1/a$.
+
+\begin{theorem}\label{uniform}
+For $1\le r\le s$, let $z=\sqrt{s/r}$. Then
+\begin{align}
+ \Delta(r,s)&\ge\max\{2^{-13}s^{1/3},\,zH_r/4\},\label{glo}\\
+ \Delta(r,s)&\le 2^{39}(s\len(s)^2)^{1/3}
+                         +z(H_r/4+3/2)+H_r/2.\label{ghi}
+\end{align}
+\end{theorem}
+
+For example, the maximum gap among all pairs with $s/2\le r\le s$
+has order $(s\log^2s)^{1/3}$. The bounds leave open whether the
+logarithmic factor persists on every fixed ray.
+
+\subsection*{The recurrence}
+Every vertex is charged once when colored. The other charges account
+for $F$. Adding vertices cannot decrease $F$, since Lister can play
+on the original graph first. Consequently Painter may take an entire
+marked part. A turn meeting just one part gives no excess if Painter
+takes the whole mark. Lister can skip such a turn and play the later
+strategy while ignoring those vertices. Thus $F$ vanishes on the axes
+and, for $rs>0$,
+\begin{equation}\label{rec}
+ F(r,s)=\max_{\substack{1\le a\le r\\1\le b\le s}}
+        \min\{b+F(r-a,s),\,a+F(r,s-b)\}.
+\end{equation}
+Here $a,b$ are the two mark sizes. A lower bound on $F$ requires a
+mark for which both replies suffice. An upper bound requires one
+suitable reply to each mark.
+
+We will use a bound from the companion paper~\cite{fixed}. For
+$1\le r\le s$ and $z=\sqrt{s/r}$ it gives
+\begin{equation}\label{asym}
+ zH_r/4\le\Delta(r,s)\le z(H_r/4+3/2)+r+H_r/2.
+\end{equation}
+The proof in~\cite{fixed} uses a potential defined recursively by
+$w_0=0$ and $w_i(w_i-w_{i-1})=1$, taking the positive root. The
+formalization here includes the proof of~\eqref{asym}. We use it
+only at the edge of Lister's construction and for~\eqref{glo}--\eqref{ghi}.
+
+\subsection*{Why the two strategies differ}
+For the balanced lower bound on the gap, a mark with $a=b$ lets
+Painter move away from the diagonal at no immediate cost. If $a>b$,
+the difference is at least one. An exponential function of the
+imbalance turns this integer step into a gain accumulated over many
+rounds. For the reverse bound, Lister wants $b/a$ close to
+$\sqrt{s/r}$. The denominator needed for a specified accuracy varies
+sharply with the ratio. Our construction budgets the sum of those
+denominators over short intervals and lets the intervals for individual
+marks have different lengths.
+
+\section{Painter's strategy near a rational slope}
+
+We prove the lower bounds in Theorems~\ref{main} and~\ref{rays}
+together. Throughout the proof use the scales
+\begin{equation}\label{scales}
+ C=2^{30},\quad L=2^j,\quad M=L^2,\quad
+ N=CjL^3,\quad P=CjL,\quad U=CjL^2
+ \qquad(j\ge1).
+\end{equation}
+In particular $N=MP$ and $U^2=NP$. The subscript $j$ will be
+restored when several scales occur at once.
+
+For the integers $p,q,k$ of Theorem~\ref{rays}, set
+\[
+ X=p^2r,\quad Y=q^2s,\quad
+ B(r,s)=X+Y-pqF(r,s).
+\]
+Since $pqF(r,s)\le2\sqrt{XY}$, we have $B\ge0$. If $kX,kY\le N$
+and $|X-Y|\ge U$, then
+\begin{equation}\label{out}
+ B(r,s)\ge(\sqrt X-\sqrt Y)^2
+        =\frac{(X-Y)^2}{(\sqrt X+\sqrt Y)^2}\ge kP/4.
+\end{equation}
+A mark $a,b$ gives the changes $X\mapsto X-pA$ or $Y\mapsto Y-qD$,
+where $A=pa$ and $D=qb$. By~\eqref{rec}, to prove a lower bound on
+$B$ we may choose the larger of
+\begin{equation}\label{brep}
+ B(r-a,s)+p(A-D),\qquad B(r,s-b)+q(D-A).
+\end{equation}
+The choice is made after seeing the mark.
+
+Put $d=1/(4CM)$ and define the function
+\[
+ W(X,Y)=\frac{d}{256}(X+Y)+(1+d)^{|X-Y|}-1.
+\]
+Here and below exponents of $1+d$ are integers. For $t\le U$, write
+$h=d(1+d)^t$. We use
+\begin{equation}\label{slope}
+ (1+d)^t\le L,\qquad d\le h\le 1/8,\qquad 1024h^2\le d .
+\end{equation}
+Indeed, $(1+d)^{CM}\le(1-d)^{-CM}\le 4/3$ by Bernoulli's
+inequality, and $U=jCM$. The remaining assertions follow from
+$h\le dL$ and the value of $C$. For $X,Y\le N$ and $t=|X-Y|\le U$,
+\begin{equation}\label{low}
+ W(X,Y)\le 2dN/256+L\le P/16.
+\end{equation}
+
+\begin{lemma}\label{reply}
+Let $|X-Y|\le U$, $pA\le X$ and $qD\le Y$, where $A,D$ are positive
+integers. At least one of the following inequalities holds.
+\begin{align*}
+ W(X,Y)&\le W(X-pA,Y)+p(A-D),\\
+ W(X,Y)&\le W(X,Y-qD)+q(D-A).
+\end{align*}
+\end{lemma}
+\begin{proof}
+By symmetry assume $A\ge D$. If $X\le Y$, decreasing $X$ increases
+the exponential term by at least $dpA$, which pays for the decrease
+in the linear term. Choose the first reply. If $X>Y$ and $A=D$,
+the second reply works for the same reason.
+
+It remains to consider $X>Y$ and $A-D\ge1$. Take $t=X-Y$ and
+$h=d(1+d)^t$. Write $W_0=W(X,Y)$. The drop in the exponential on
+the first move is at most $pAh$, by summing at most $pA$ increments,
+even if the move crosses the diagonal. For the second move retain
+the linear and quadratic terms of $(1+d)^{qD}$. It follows that
+\begin{align*}
+ \frac{W(X-pA,Y)-W_0}{p}&\ge -A(h+d/256),\\
+ \frac{W(X,Y-qD)-W_0}{q}&\ge D(h-d/256)+D(D-1)hd/2.
+\end{align*}
+If $A-D\ge2hA$, the first reply suffices by~\eqref{slope}.
+Otherwise $1\le A-D<2hA$. Hence $A>4$, $D\ge A/2$ and
+$D-1\ge A/4$. The two scaled changes, including the payments
+$A-D$ and $D-A$, have sum at least
+\[
+ \frac{D(D-1)hd}{2}-h(A-D)-\frac{d(A+D)}{256}
+ \ \ge\ \frac{Ad}{32}-2h^2 A-\frac{Ad}{128}\ \ge\ 0 .
+\]
+The middle inequality uses $hA>1/2$, and the last uses~\eqref{slope}.
+One of the two changes is nonnegative.
+\end{proof}
+
+\pagebreak[3]
+\begin{lemma}\label{wall}
+If $kX,kY\le N$ and $|X-Y|\le U$, then $B(r,s)\ge W(X,Y)$.
+\end{lemma}
+\begin{proof}
+Induct on $r+s$. If $F(r,s)=0$, then $B=X+Y$. The exponential
+term minus one is at most $|X-Y|h$, so the assertion follows.
+Otherwise take an optimal mark in~\eqref{rec}. If both children
+remain in the indicated range, use Lemma~\ref{reply} and the
+induction hypothesis.
+
+Suppose that one child leaves the range. The weighted average of the
+two expressions in~\eqref{brep}, with weights $q$ and $p$ respectively,
+cancels the payments. Each child has nonnegative $B$, and the one
+outside has $B\ge kP/4$ by~\eqref{out}. Both normalized weights are
+at least $1/(k+1)$. Thus the larger expression is at least
+$kP/(4(k+1))\ge P/8$, enough by~\eqref{low}.
+\end{proof}
+
+\subsection*{Extracting the lower bound}
+Take $r=q^2n$ and $s=p^2n$, so $X=Y=(pq)^2n$, $m=kX$ and
+$B=pqD$ for the gap $D$ of Theorem~\ref{rays}.
+When $m\ge N_1$, take the least $j\ge1$ with $m\le N_j$.
+The ratio $N_{j+1}/N_j$ lies between 8 and 16, hence $N\le16m$.
+Lemma~\ref{wall} gives
+\begin{equation}\label{payer}
+ kpqD\ge dm/128\ge dN/2048=jL/8192.
+\end{equation}
+Since $N_j\le2^{30+4j}$, we have $\len(m)\le35j$ and
+\[
+ m\len(m)^2\le 2^{42}(jL)^3\le 2^{81}(kpqD)^3.
+\]
+For $m<N_1$ the same argument at $j=1$ gives $D>0$. Since $D$
+is an integer, $D\ge1$, and $m\len(m)^2\le N_1\cdot35^2<2^{81}$
+suffices. This proves the lower bound in~\eqref{raybd}. Taking
+$p=q=k=1$ proves the lower bound in~\eqref{mainbd}.
+
+\section{How large must the marks be?}
+
+For Lister fix $j\ge8$ and use~\eqref{scales}. We shall divide the
+coordinate $M^2s/r$ into intervals, giving interval $i$ the slope
+$1/i$. Its mark sizes $a_i,b_i$ must satisfy
+\begin{equation}\label{fit}
+  (i-4)a_i\le Mb_i\le(i-2)a_i .
+\end{equation}
+For $i\ge L$, choose the least positive integer $a_i$ admitting such
+an integer $b_i$. Then $b_i>0$ and $a_i\le M$ by taking $a=M$ and
+$b=i-3$ as a candidate. Set $a_i=1$ for $0\le i<L$, where we will
+not need $b_i$.
+
+Large marks can occur right next to small ones. For example,
+$a_{M+4}=1$, whereas $a_{M+5}=\lceil M/3\rceil$ since the latter
+mark must satisfy $a\le M(b-a)\le3a$. We bound the total of these
+denominators on a short interval.
+
+\begin{lemma}\label{tail}
+Let $Q\ge2L$ be an integer. In the integer interval $[l,h)$,
+$0\le l<h$, at most
+\[
+ \frac{6M(h-l)}{Q^2}+\frac{6h}{Q}
+\]
+indices $i$ have $a_i>Q$.
+\end{lemma}
+\begin{proof}
+Call such an index exceptional. At an exceptional $i$ choose integers
+$c,q$ with $1\le q\le Q$ and
+\begin{equation}\label{near}
+ \abs{i-3-Mc/q}\le M/(qQ).
+\end{equation}
+To see existence, distribute the $Q+1$ residues of $t(i-3)$ modulo
+$M$, $0\le t\le Q$, among $Q$ equal half-open subintervals of
+$[0,M)$. Subtract two residues in the same interval. We may reduce
+$c/q$ without spoiling~\eqref{near}. We have $qQ<M$, since otherwise
+$q$ itself would meet~\eqref{fit}. Also $c\ge1$ since
+$i-3\ge L-3>M/Q$. Consequently $M/q\le 2i$.
+
+For exceptional $i<i'$ with corresponding reduced fractions
+$c/q,c'/q'$, equality of the fractions implies $i'-i\le2M/(qQ)$.
+If they are distinct, cross multiplication gives
+\begin{align*}
+ i'-i&\ge\frac{M}{qq'}-\frac{M}{qQ}-\frac{M}{q'Q}\\
+     &=\frac{M}{qq'}\left(1-\frac{q+q'}{Q}\right)
+       \ge\frac{Q}{2q}.
+\end{align*}
+Here $q,q'<M/Q$ and $Q^2\ge4M$.
+
+Start with the least exceptional index $i$ and group with it all
+exceptional indices within $2M/(qQ)$ to its right. The group has
+at most $1+2M/(qQ)\le3M/(qQ)$ elements. If $i'$ is the first
+remaining exceptional index, the group size is at most
+$6M(i'-i)/Q^2$. Start again at $i'$. The distances used in these
+charges sum to at most $h-l$. The last group has size at most
+$3M/(qQ)\le6h/Q$.
+\end{proof}
+
+\begin{corollary}\label{sumd}
+For $1\le m\le3L$,
+\[
+ \sum_{m^2-1\le i\le(m+1)^2} a_i\le120jLm.
+\]
+\end{corollary}
+\begin{proof}
+On $[l,h)$ start with the sum of $\min(a_i,2L)$. Each doubling of a
+cutoff $Q$ adds at most $Q$ per exceptional index. By
+Lemma~\ref{tail} this adds at most $3L(h-l)+6h$. After $j$ doublings
+the cutoff is at least $M$. The required interval has length at most
+$5m$ and right endpoint $h=(m+1)^2+1\le5m^2\le15Lm$. Substitution
+gives the stated estimate.
+\end{proof}
+
+\section{An approximation with prescribed slopes}
+
+Write $u=m^2$, $v=(m+1)^2$ for $2\le m\le3L$. Our approximation
+will agree with $2\sqrt z$ at $z=u^2$ and $z=v^2$. For every
+$u\le i<v$, reserve a width of at least
+\begin{equation}\label{res}
+ \rho_i=\frac{1024M(i+2)}{N}(a_{i-1}+a_i+a_{i+1}).
+\end{equation}
+The neighboring marks enter because either one may carry the position
+into interval $i$.
+
+\begin{lemma}\label{mom}
+There exist widths $w_i\ge\rho_i$ satisfying
+\begin{equation}\label{moments}
+ \sum_{i=u}^{v-1} w_i=v^2-u^2,\qquad
+ \sum_{i=u}^{v-1} w_i/i=2(v-u).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $R=\sum\rho_i$, $S=\sum\rho_i/i$, $D=v^2-u^2$,
+$E=2(v-u)$, $t=v-1$. By Corollary~\ref{sumd} and $i+2\le5m^2$,
+\[
+ 16R\le\frac{16\cdot1024\cdot5\cdot360}{C}m^3
+       \le m^3\le D .
+\]
+We have $R/t\le S\le R/u$. Also
+\begin{equation}\label{bracket}
+ D(1/u+15/t)\le16E\le D(15/u+1/t).
+\end{equation}
+Indeed, divide by $v-u$ and multiply by $ut$. The two differences
+in the required directions are $28m^3-20m^2-2m$ and
+$28m^3+76m^2+30m$, both positive. Therefore
+\[
+ S+(D-R)/t\le E\le S+(D-R)/u.
+\]
+Divide the unused width $D-R$ between indices $u$ and $t$ by linear
+interpolation. This gives both identities in~\eqref{moments}.
+\end{proof}
+
+Starting with $Z_4=16$, $Y_4=8$, set
+\[
+ Z_{i+1}=Z_i+w_i,\quad Y_{i+1}=Y_i+w_i/i,\quad
+ \Phi_i(z)=Y_i+(z-Z_i)/i=A_i+z/i.
+\]
+The interval of index $i$ is $[Z_i,Z_{i+1}]$. Either index may be
+used at a common endpoint. The indices run from 4 through
+$(3L+1)^2-1$. By~\eqref{moments}, $Z_u=u^2$ and $Y_u=2u$ at each
+square index, including the last endpoint. The consecutive lines
+meet and their slopes decrease. In particular on its interval
+$\Phi_i$ is no larger than either neighboring line.
+
+\begin{lemma}\label{curve}
+If $Z_i\le z\le Z_{i+1}$, then
+\begin{equation}\label{err}
+ |\Phi_i(z)-2\sqrt z|\le9,\qquad A_i\le i+9,\qquad
+ i^2\le16z,\qquad z\le16i^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the block $u\le i<v$ and put $y=\sqrt z$. Then $u\le y\le v$.
+All slopes on this block lie between $1/v$ and $1/u$, hence
+\[
+ 2u+(z-u^2)/v\le\Phi_i(z)\le2u+(z-u^2)/u .
+\]
+The upper expression exceeds $2y$ by $(y-u)^2/u$. Subtracting the
+lower expression from $2y$ gives $((v-u)^2-(v-y)^2)/v$.
+Both are at most $(v-u)^2/u\le9$. Since $2y\le i+z/i$, this also
+gives the intercept bound. Finally $i,y\in[u,v]$ and $v\le4u$.
+\end{proof}
+
+\section{Lister's moves}
+
+For $r>0$ define the coordinate and affine expressions
+\begin{equation}\label{plane}
+ z=M^2s/r,\qquad
+ G_i(r,s)=\frac rM\bigl(\Phi_i(z)-24\bigr)
+          =\frac{A_i-24}{M}r+\frac Mi s .
+\end{equation}
+If $r\le N$ and $z$ is in the interval of index $i$, then
+\begin{equation}\label{pg}
+ T(r,s)-33P\le G_i(r,s)\le T(r,s).
+\end{equation}
+This follows from Lemma~\ref{curve}, since $2r\sqrt z/M=T(r,s)$
+and $r/M\le P$.
+
+\begin{lemma}\label{transport}
+Suppose that
+\[
+ N/16\le r\le N,\qquad 64P\le s\le N .
+\]
+Then $z$ belongs to at least one interval. For any index $i$ of such
+an interval, the mark $a=a_i$, $b=b_i$ is legal, and
+$r-a,s-b\ge P$. There are indices $i'\in\{i,i+1\}$ and
+$i''\in\{i-1,i\}$ for the coordinates of $(r-a,s)$ and $(r,s-b)$,
+respectively, satisfying
+\begin{align}
+ G_i(r,s)&\le G_{i'}(r-a,s)+b,\label{hor}\\
+ G_i(r,s)&\le G_{i''}(r,s-b)+a.\label{ver}
+\end{align}
+\end{lemma}
+\begin{proof}
+We have $64M\le z\le16M^2$. This lies in the covered interval
+$[16,(3L+1)^4]$. By~\eqref{err}, $i\ge2L$. The block containing
+$i$ has $m^4\le z$, so $m\le2L$ and both neighboring indices are
+available. Also
+\[
+ z\le\min(16M^2,16i^2)\le16Mi.
+\]
+Since $a\le M\le N/32$, we have $r-a\ge N/32\ge P$.
+By~\eqref{fit}, $b\le ia/M\le i$. Now
+\[
+ i^2\le16M^2s/r\le256Ms/P\le s^2/4,
+\]
+where the last step uses $P\ge64L$ and $s\ge64P$.
+Thus $s-b\ge s/2\ge P$.
+
+On removing $a$, the coordinate increases by
+\[
+ \frac{za}{r-a}\le\frac{512Mia}{N}\le\rho_{i+1}.
+\]
+On removing $b$, the coordinate decreases by
+\[
+ \frac{M^2b}{r}\le\frac{16Mia}{N}\le\rho_{i-1}.
+\]
+It can therefore cross at most one boundary in either direction,
+with indices chosen at shared endpoints as needed.
+At the original position $G_i$ is at most either neighboring
+expression. Consequently the loss in the first case is at most
+\[
+ \frac{a(A_{i'}-24)}M\le\frac{a(i+1+9-24)}M\le b,
+\]
+and in the second case it is at most $Mb/i''\le a$.
+Both last inequalities follow from~\eqref{fit}.
+\end{proof}
+
+\begin{lemma}\label{tier}
+For $j\ge8$ and $P_j\le r,s\le N_j$,
+\begin{equation}\label{scaleup}
+  \Delta(r,s)\le 2^{17}P_j .
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $j=8$ this follows from $T(r,s)\le2N_j=2^{17}P_j$.
+For the induction step write $P=P_j$, $N=N_j$ and $N'=N_{j-1}$.
+We have $P_{j-1}\le P/2$ and $N/16\le N'\le N/8$.
+If both sizes are at most $N'$, the preceding scale gives
+$\Delta\le 65536P$. If the smaller size $t$ is at most $64P$,
+then~\eqref{asym} gives $\Delta\le80P$. Indeed the square-root
+ratio is at most $L$, and $H_t\le 1+\log_2(2^{30+4j})\le8j$
+by grouping terms between consecutive powers of two.
+
+The remaining positions may be oriented with $r>N'$ and $s>64P$.
+Define
+\[
+ E(s)=
+ \begin{cases}
+ 65536P &\text{if }s\le N',\\
+ 65600P &\text{if }s>N'.
+ \end{cases}
+\]
+We prove, by strong induction on $r+s$, that for $N'<r\le N$
+and $64P\le s\le N$,
+\begin{equation}\label{ind}
+ G_i(r,s)\le F(r,s)+E(s)
+\end{equation}
+for each index at the given coordinate. Use the mark and the two
+child indices from Lemma~\ref{transport}. For a child $(x,y)$ of
+index $t$ we claim $G_t(x,y)\le F(x,y)+E(y)$.
+
+If both sizes are at most $N'$ or one is at most $64P$, this
+follows from the two initial estimates and~\eqref{pg}.
+If $x>N'$ the induction on $r+s$ applies directly. Otherwise
+$x\le N'<y$. Apply the same induction to $(y,x)$, whose coordinate
+has an index by Lemma~\ref{transport}. The symmetry of $F,T$ and
+\eqref{pg} give
+\[
+ G_t(x,y)\le T(y,x)\le F(x,y)+E(x)+33P\le F(x,y)+E(y).
+\]
+This explains the larger allowance when the second part exceeds
+$N'$. Since $E(y)\le E(s)$ for either child,
+\eqref{hor}--\eqref{ver} and~\eqref{rec} prove~\eqref{ind}.
+Finally~\eqref{pg} costs at most another $33P$, which fits
+in~\eqref{scaleup}.
+\end{proof}
+
+\subsection*{Passing to arbitrary sizes}
+For $h\ge N_8=2^{57}$ let $j$ be least with $h\le N_j$.
+Then $N_j\le16h$ and $j\le\len(h)$, so
+\begin{equation}\label{cube}
+ (2^{17}P_j)^3=2^{51}C^2j^2N_j\le 2^{115}h\len(h)^2 .
+\end{equation}
+For $h<N_8$ we use $(2h)^3\le2^{117}h$.
+
+Take first $h=m=k(pq)^2n$ from Theorem~\ref{rays}. Both part
+sizes lie between $n$ and $m$. For $m\ge N_8$, if $n\ge P_j$
+then Lemma~\ref{tier} applies. If $n<P_j$, use $D\le2pqn<2pqP_j$.
+In either case~\eqref{cube} gives the desired upper bound.
+For $m<N_8$ use $D\le2pqm$. This proves Theorem~\ref{rays}
+and, with $p=q=k=1$, Theorem~\ref{main}.
+
+For~\eqref{ghi} take $h=s$. If $s<N_8$ use $\Delta\le2s$.
+Otherwise use Lemma~\ref{tier} when $r\ge P_j$ and~\eqref{asym}
+when $r<P_j$. In the latter case the additive term $r$ in
+\eqref{asym} is at most $P_j$. This proves~\eqref{ghi}.
+
+\section{A lower bound for all ratios}
+
+To finish Theorem~\ref{uniform} we need a gap of order at least
+the cube root of the larger part, even when $\sqrt{s/r}$ has no
+convenient rational representation. At each position we will use a
+supporting line that avoids every ratio available with a small mark.
+For larger marks the curvature of $T$ suffices.
+
+Fix initial sizes $1\le R\le S$ and write
+\[
+ d=\frac{S^{1/3}}{4096R},\qquad
+ c(r,s)=\min\{r,Rs/S\}.
+\]
+Call a positive number $v$ \emph{admissible} if
+\begin{equation}\label{safe}
+ \abs{v-b/a}\ge8d\qquad
+ \text{whenever }a,b\text{ are integers},\quad a\ge1,\quad
+ b\ge0,\quad 256da^2\le1.
+\end{equation}
+Two distinct fractions in~\eqref{safe} differ by at least
+$1/(aa')\ge256d$. Hence for every positive $x$, at least one
+of $x,x+16d$ is admissible. Otherwise two fractions would be at
+distance strictly between 0 and $32d$.
+
+For $v>0$ put
+\[
+ Q_v(r,s)=vr+s/v,\qquad
+ J_v(r,s)=\frac{T(r,s)+3Q_v(r,s)}4-dc(r,s)+dR/4 .
+\]
+By the arithmetic-geometric mean inequality, $Q_v\ge T$.
+We claim that
+\begin{equation}\label{all}
+ F(r,s)\le J_v(r,s)
+ \quad(0\le r\le R,\ 0\le s\le S,\ v\text{ admissible}).
+\end{equation}
+
+\begin{proof}[Proof of the claim]
+Induct on $r+s$. When $c(r,s)\le R/4$, the assertion follows
+from $F\le T\le Q_v$. Otherwise $r>R/4$ and $s>S/4$.
+Set $\lambda=\sqrt{s/r}$. Then
+\begin{equation}\label{tall}
+ \lambda^2\ge 2^{34}d^3r^2,\qquad \lambda\ge1024d .
+\end{equation}
+The first inequality follows from $s>S/4=2^{34}d^3R^3$ and $r\le R$.
+For the second use $\lambda\ge1/2$ if $d\le1/2048$, and use
+the first inequality with $r\ge1$ otherwise.
+
+We may suppose $|v-\lambda|\le16d$. If not, choose an admissible
+value between $v$ and $\lambda$ within $16d$ of $\lambda$.
+On the right use the pair $\lambda,\lambda+16d$, and on the left
+use $\lambda-16d,\lambda$. Moving toward $\lambda$ can only decrease
+$Q_v$, as is seen by subtracting the two expressions. Thus the
+estimate for this closer value implies the requested estimate.
+
+Put $\theta=(\lambda+3v)/4$ and consider any mark $a,b$ in~\eqref{rec}.
+Since $|\theta-v|\le4d$, a mark with $256da^2\le1$ has
+$|b/a-\theta|\ge4d$. For the changes in $T$ we use
+\begin{align}
+ T(r,s)-T(r-a,s)&\ge\lambda a+\lambda a^2/(4r),\label{fall}\\
+ T(r,s)-T(r,s-b)&\ge b/\lambda.\label{fallv}
+\end{align}
+For~\eqref{fall}, the difference of the squares of $2\lambda r-\lambda a$
+and $T(r-a,s)$ is $\lambda^2a^2$. Their sum is at most $4\lambda r$.
+Inequality~\eqref{fallv} follows by using $Q_\lambda$ at both positions.
+
+The two decreases of $c$ are at most $a$ and $b/\lambda^2$,
+respectively. For the latter,
+$c(r,s-b)\ge(1-b/s)c(r,s)$ and $c(r,s)\le r$.
+Suppressing the subscript $v$, we obtain
+\begin{align}
+ J(r,s)-J(r-a,s)&\ge(\theta-d)a+\lambda a^2/(16r),\label{xx}\\
+ J(r,s)-J(r,s-b)&\ge
+ b\left(\frac{1/\lambda+3/v}{4}-\frac{d}{\lambda^2}\right)
+ \ge\frac{b}{\theta+4d}.\label{yy}
+\end{align}
+For the last step use the weighted arithmetic-harmonic mean inequality
+$(1/\lambda+3/v)/4\ge1/\theta$ and
+$\theta(\theta+4d)\le4\lambda^2$ from~\eqref{tall}.
+
+If $b/a\ge\theta+4d$, then~\eqref{yy} gives a drop at least $a$.
+If $b/a\le\theta-d$, then~\eqref{xx} gives a drop at least $b$.
+All other cases require $256da^2>1$. In these cases~\eqref{tall}
+implies $\lambda a\ge80dr$, so~\eqref{xx} again gives a drop at
+least $b$. The induction hypothesis at the chosen child, with the
+same admissible $v$, now gives~\eqref{all} by~\eqref{rec}.
+\end{proof}
+
+At $(R,S)$ choose an admissible $v$ equal to $\lambda$ or
+$\lambda+16d$. Then
+\[
+ Q_v(R,S)-T(R,S)=R(v-\lambda)^2/v\le dR/4.
+\]
+Since $c(R,S)=R$, the claim gives
+$\Delta(R,S)\ge dR/2=S^{1/3}/8192$.
+The other lower bound in~\eqref{glo} follows from~\eqref{asym}.
+This completes the proof of Theorem~\ref{uniform}.
+
+\section{Computations and verification}
+
+Table~\ref{tbl} compares the exact gap with the numerical fit in
+\cite{MPWa} and the scale in Theorem~\ref{main}, using a natural
+logarithm for the last column. Figure~\ref{plot} shows the two signed errors.
+The first difference exceeding two points from the earlier fit occurs at $n=1700$.
+At that size the fit gives $48.002$ to three decimals and the exact gap is $46$. The last column raises a more precise question. Does
+$\Delta(n,n)/(n\log^2 n)^{1/3}$ have a limit, and if so, what is it?
+Our proof does not determine the leading constant.
+
+\begin{table}[ht]
+\centering
+\caption{The gap on the diagonal. The last two columns are rounded.}\label{tbl}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $\score(K_{n,n})$ & $\Delta(n,n)$ & $\sqrt n+\log_3 n$ &
+ $(n\log^2 n)^{1/3}$\\
+\midrule
+100 & 386 & 14 & 14.19 & 12.85\\
+500 & 1\,972 & 28 & 28.02 & 26.83\\
+1\,500 & 5\,956 & 44 & 45.39 & 43.13\\
+1\,700 & 6\,754 & 46 & 48.00 & 45.48\\
+3\,000 & 11\,942 & 58 & 62.06 & 57.72\\
+5\,200 & 20\,727 & 73 & 79.90 & 72.48\\
+8\,000 & 31\,914 & 86 & 97.62 & 86.45\\
+12\,000 & 47\,899 & 101 & 118.09 & 101.92\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(386,118)
+\scriptsize
+\linethickness{0.3pt}
+\put(24,12){\line(1,0){340}}
+\put(24,12){\line(0,1){99}}
+\put(24,27){\line(1,0){340}}
+\put(21,27){\line(1,0){3}}\put(18,27){\makebox(0,0)[r]{$0$}}
+\put(21,49.5){\line(1,0){3}}\put(18,49.5){\makebox(0,0)[r]{$5$}}
+\put(21,72){\line(1,0){3}}\put(18,72){\makebox(0,0)[r]{$10$}}
+\put(21,94.5){\line(1,0){3}}\put(18,94.5){\makebox(0,0)[r]{$15$}}
+\put(24,12){\line(0,-1){3}}\put(24,2){\makebox(0,0){$0$}}
+\put(109,12){\line(0,-1){3}}\put(109,2){\makebox(0,0){$3\,000$}}
+\put(194,12){\line(0,-1){3}}\put(194,2){\makebox(0,0){$6\,000$}}
+\put(279,12){\line(0,-1){3}}\put(279,2){\makebox(0,0){$9\,000$}}
+\put(364,12){\line(0,-1){3}}\put(364,2){\makebox(0,0){$12\,000$}}
+\linethickness{0.85pt}
+\polyline(25.42,29.84)(26.83,27.86)(28.25,30.64)(29.67,26.84)(31.08,26.27)(32.50,29.31)(33.92,27.18)(35.33,29.04)(36.75,25.98)(38.17,27.08)(39.58,27.88)(41.00,28.43)(42.42,28.76)(43.83,28.89)(45.25,28.85)(46.67,28.66)(48.08,28.33)(49.50,27.86)(50.92,27.28)(52.33,31.10)(53.75,30.31)(55.17,29.43)(56.58,28.47)(58.00,31.93)(59.42,30.81)(60.83,29.62)(62.25,32.86)(63.67,31.55)(65.08,34.67)(66.50,33.24)(67.92,31.75)(69.33,34.72)(70.75,33.14)(72.17,36.01)(73.58,34.34)(75.00,32.62)(76.42,35.37)(77.83,33.57)(79.25,36.24)(80.67,34.38)(82.08,36.98)(83.50,35.05)(84.92,37.59)(86.33,35.59)(87.75,38.07)(89.17,36.02)(90.58,38.44)(92.00,40.83)(93.42,38.70)(94.83,41.05)(96.25,38.87)(97.67,41.16)(99.08,38.94)(100.50,41.19)(101.92,43.42)(103.33,41.13)
+\polyline(103.33,41.13)(104.75,43.32)(106.17,40.99)(107.58,43.14)(109.00,45.27)(110.42,42.88)(111.83,44.98)(113.25,42.56)(114.67,44.62)(116.08,46.66)(117.50,44.19)(118.92,46.20)(120.33,48.20)(121.75,45.68)(123.17,47.65)(124.58,45.10)(126.00,47.04)(127.42,48.97)(128.83,46.38)(130.25,48.28)(131.67,50.16)(133.08,47.53)(134.50,49.39)(135.92,51.24)(137.33,48.58)(138.75,50.40)(140.17,52.21)(141.58,49.52)(143.00,51.31)(144.42,53.09)(145.83,50.35)(147.25,52.11)(148.67,53.86)(150.08,55.60)(151.50,52.82)(152.92,54.54)(154.33,56.25)(155.75,53.45)(157.17,55.14)(158.58,56.82)(160.00,53.99)(161.42,55.65)(162.83,57.30)(164.25,58.95)(165.67,56.09)(167.08,57.71)(168.50,59.33)(169.92,56.44)(171.33,58.05)(172.75,59.64)(174.17,61.23)(175.58,58.31)(177.00,59.88)(178.42,61.45)(179.83,58.51)(181.25,60.06)
+\polyline(181.25,60.06)(182.67,61.60)(184.08,63.14)(185.50,60.17)(186.92,61.69)(188.33,63.20)(189.75,64.71)(191.17,61.72)(192.58,63.21)(194.00,64.70)(195.42,66.19)(196.83,63.16)(198.25,64.63)(199.67,66.10)(201.08,67.56)(202.50,64.51)(203.92,65.96)(205.33,67.40)(206.75,68.83)(208.17,65.76)(209.58,67.19)(211.00,68.61)(212.42,70.02)(213.83,66.93)(215.25,68.33)(216.67,69.73)(218.08,71.12)(219.50,68.00)(220.92,69.39)(222.33,70.76)(223.75,72.13)(225.17,73.50)(226.58,70.36)(228.00,71.72)(229.42,73.07)(230.83,74.42)(232.25,71.26)(233.67,72.60)(235.08,73.93)(236.50,75.26)(237.92,72.08)(239.33,73.40)(240.75,74.72)(242.17,76.03)(243.58,77.34)(245.00,74.14)(246.42,75.44)(247.83,76.73)(249.25,78.02)(250.67,79.30)(252.08,76.09)(253.50,77.36)(254.92,78.64)(256.33,79.91)(257.75,76.67)(259.17,77.93)
+\polyline(259.17,77.93)(260.58,79.19)(262.00,80.44)(263.42,81.69)(264.83,78.44)(266.25,79.68)(267.67,80.92)(269.08,82.16)(270.50,83.39)(271.92,80.12)(273.33,81.34)(274.75,82.56)(276.17,83.78)(277.58,84.99)(279.00,81.70)(280.42,82.91)(281.83,84.11)(283.25,85.31)(284.67,86.51)(286.08,83.20)(287.50,84.39)(288.92,85.58)(290.33,86.76)(291.75,87.94)(293.17,84.62)(294.58,85.80)(296.00,86.97)(297.42,88.14)(298.83,89.30)(300.25,85.96)(301.67,87.12)(303.08,88.28)(304.50,89.43)(305.92,90.58)(307.33,91.73)(308.75,88.37)(310.17,89.51)(311.58,90.65)(313.00,91.79)(314.42,92.92)(315.83,89.55)(317.25,90.67)(318.67,91.80)(320.08,92.92)(321.50,94.04)(322.92,95.15)(324.33,91.77)(325.75,92.88)(327.17,93.99)(328.58,95.09)(330.00,96.20)(331.42,92.80)(332.83,93.89)(334.25,94.99)(335.67,96.08)(337.08,97.17)
+\polyline(337.08,97.17)(338.50,98.26)(339.92,94.84)(341.33,95.93)(342.75,97.01)(344.17,98.08)(345.58,99.16)(347.00,100.23)(348.42,96.80)(349.83,97.87)(351.25,98.94)(352.67,100.00)(354.08,101.06)(355.50,102.12)(356.92,98.68)(358.33,99.73)(359.75,100.78)(361.17,101.83)(362.58,102.88)(364.00,103.92)
+\linethickness{0.5pt}
+\polyline(25.42,23.16)(26.83,21.82)(28.25,25.01)(29.67,21.48)(31.08,21.06)(32.50,24.17)(33.92,22.05)(35.33,23.88)(36.75,20.74)(38.17,21.73)(39.58,22.40)(41.00,22.79)(42.42,22.95)(43.83,22.89)(45.25,22.65)(46.67,22.24)(48.08,21.68)(49.50,20.98)(50.92,20.16)(52.33,23.72)(53.75,22.68)(55.17,21.53)(56.58,20.30)(58.00,23.48)(59.42,22.09)(60.83,20.62)(62.25,23.58)(63.67,21.97)(65.08,24.81)(66.50,23.08)(67.92,21.30)(69.33,23.97)(70.75,22.08)(72.17,24.65)(73.58,22.67)(75.00,20.66)(76.42,23.09)(77.83,20.99)(79.25,23.35)(80.67,21.18)(82.08,23.47)(83.50,21.23)(84.92,23.45)(86.33,21.14)(87.75,23.30)(89.17,20.94)(90.58,23.04)(92.00,25.12)(93.42,22.67)(94.83,24.70)(96.25,22.20)(97.67,24.18)(99.08,21.64)(100.50,23.57)(101.92,25.49)(103.33,22.88)
+\polyline(103.33,22.88)(104.75,24.75)(106.17,22.10)(107.58,23.93)(109.00,25.74)(110.42,23.04)(111.83,24.81)(113.25,22.07)(114.67,23.82)(116.08,25.54)(117.50,22.75)(118.92,24.44)(120.33,26.12)(121.75,23.29)(123.17,24.94)(124.58,22.07)(126.00,23.69)(127.42,25.30)(128.83,22.39)(130.25,23.97)(131.67,25.54)(133.08,22.60)(134.50,24.14)(135.92,25.67)(137.33,22.69)(138.75,24.20)(140.17,25.70)(141.58,22.68)(143.00,24.16)(144.42,25.62)(145.83,22.57)(147.25,24.02)(148.67,25.45)(150.08,26.87)(151.50,23.79)(152.92,25.19)(154.33,26.59)(155.75,23.47)(157.17,24.85)(158.58,26.21)(160.00,23.07)(161.42,24.42)(162.83,25.76)(164.25,27.10)(165.67,23.92)(167.08,25.24)(168.50,26.55)(169.92,23.35)(171.33,24.64)(172.75,25.93)(174.17,27.21)(175.58,23.98)(177.00,25.24)(178.42,26.50)(179.83,23.25)(181.25,24.49)
+\polyline(181.25,24.49)(182.67,25.73)(184.08,26.96)(185.50,23.68)(186.92,24.90)(188.33,26.10)(189.75,27.31)(191.17,24.01)(192.58,25.20)(194.00,26.38)(195.42,27.56)(196.83,24.23)(198.25,25.40)(199.67,26.56)(201.08,27.72)(202.50,24.37)(203.92,25.51)(205.33,26.65)(206.75,27.78)(208.17,24.41)(209.58,25.53)(211.00,26.65)(212.42,27.76)(213.83,24.37)(215.25,25.47)(216.67,26.57)(218.08,27.66)(219.50,24.25)(220.92,25.33)(222.33,26.41)(223.75,27.48)(225.17,28.55)(226.58,25.11)(228.00,26.17)(229.42,27.23)(230.83,28.28)(232.25,24.82)(233.67,25.86)(235.08,26.90)(236.50,27.93)(237.92,24.46)(239.33,25.49)(240.75,26.51)(242.17,27.52)(243.58,28.54)(245.00,25.04)(246.42,26.05)(247.83,27.05)(249.25,28.05)(250.67,29.04)(252.08,25.53)(253.50,26.51)(254.92,27.49)(256.33,28.47)(257.75,24.95)(259.17,25.92)
+\polyline(259.17,25.92)(260.58,26.88)(262.00,27.85)(263.42,28.81)(264.83,25.26)(266.25,26.22)(267.67,27.17)(269.08,28.11)(270.50,29.05)(271.92,25.49)(273.33,26.43)(274.75,27.36)(276.17,28.29)(277.58,29.22)(279.00,25.64)(280.42,26.56)(281.83,27.48)(283.25,28.39)(284.67,29.31)(286.08,25.71)(287.50,26.62)(288.92,27.52)(290.33,28.42)(291.75,29.32)(293.17,25.71)(294.58,26.60)(296.00,27.49)(297.42,28.37)(298.83,29.25)(300.25,25.63)(301.67,26.51)(303.08,27.38)(304.50,28.25)(305.92,29.12)(307.33,29.99)(308.75,26.35)(310.17,27.21)(311.58,28.07)(313.00,28.92)(314.42,29.77)(315.83,26.12)(317.25,26.97)(318.67,27.82)(320.08,28.66)(321.50,29.50)(322.92,30.34)(324.33,26.67)(325.75,27.50)(327.17,28.33)(328.58,29.16)(330.00,29.99)(331.42,26.31)(332.83,27.13)(334.25,27.95)(335.67,28.77)(337.08,29.58)
+\polyline(337.08,29.58)(338.50,30.39)(339.92,26.70)(341.33,27.51)(342.75,28.31)(344.17,29.12)(345.58,29.92)(347.00,30.72)(348.42,27.01)(349.83,27.81)(351.25,28.60)(352.67,29.39)(354.08,30.18)(355.50,30.96)(356.92,27.24)(358.33,28.03)(359.75,28.81)(361.17,29.58)(362.58,30.36)(364.00,31.13)
+\put(376,12){\makebox(0,0){$n$}}
+\put(105,90){\makebox(0,0)[l]{$\sqrt n+\log_3 n-\Delta(n,n)$}}
+\put(180,44){\makebox(0,0)[l]{$(n\log^2 n)^{1/3}-\Delta(n,n)$}}
+\end{picture}
+\caption{Signed errors in points, sampled every 50 vertices per part.
+The horizontal line marks zero.}\label{plot}
+\end{figure}
+
+The program \texttt{diagonal.c} tests whether a proposed excess $k$
+can be attained in~\eqref{rec}. For a given $a$ the smallest possible
+$b$ is $\max\{1,k-F(r-a,s)\}$. It increases weakly with $a$.
+If this $b$ exceeds $s$, no larger $a$ can help. If the other
+inequality fails, every $a'$ from $a$ up to but excluding
+$k-F(r,s-b)$ also fails. Jumping to that threshold saves work.
+The separate program \texttt{verify.py} checks the first 300
+diagonal entries by finding the crossing of the two branches for
+each $a$. It also compares that procedure with a direct evaluation
+of all marks for each $1\le r,s\le36$.
+
+\subsection*{Formal proofs}
+The \href{https://github.com/lostden/slow-coloring-gap/tree/v1.0.0}{project repository}
+contains the code, data and proofs for Lean 4.35.0 with Mathlib.
+The formal game is defined on a finite set of vertices of a symmetric,
+loopless graph. The predicate \texttt{Win} represents a guaranteed
+excess. The value \texttt{Exact} is characterized by the usual
+total-score recurrence. The lemmas \texttt{bip\_iff}, \texttt{best}
+and \texttt{move} relate the vertex game to the two counts
+in~\eqref{rec}.
+
+In the namespace \texttt{Gap}, the finite inequalities in
+Theorems~\ref{main} and~\ref{rays} are
+\texttt{balanced\_order} and \texttt{square\_order}.
+The statements \texttt{universal} and \texttt{uniform} together
+give Theorem~\ref{uniform}. Bounds involving cube roots are
+stated in cubed form, taking the positive part after subtracting
+the harmonic terms in~\eqref{ghi}. The asymptotic conclusions
+follow from $\len(n)=\Theta(\log n)$ for $n\ge2$.
+The seven public targets use only propositional extensionality,
+classical choice and quotient soundness among the standard axioms.
+No computed score is used in the Lean proofs.
+
+\subsection*{Research process}
+Manas Agarwal set the objective and directed this project.
+OpenAI Codex (GPT-6) selected the questions, searched the literature,
+developed the arguments, wrote the programs and Lean proofs, and
+drafted the manuscript. The computations helped identify the scale of
+the balanced gap. The game definitions and the proof of~\eqref{asym}
+adapt the formalization accompanying~\cite{fixed}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{fixed}
+M.~Agarwal (project director), \emph{Slow coloring of complete bipartite
+graphs with one fixed part}, preprint and Lean formalization, 2026.
+\href{https://github.com/lostden/slow-coloring-bipartite/releases/tag/v1.0.0}{Version 1.0.0}, Section~4.
+
+\bibitem{MPW}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, Online sum-paintability:
+the slow-coloring game, \emph{Discrete Math.} \textbf{341} (2018),
+1084--1093. \href{https://doi.org/10.1016/j.disc.2018.01.001}{doi:10.1016/j.disc.2018.01.001}.
+Theorem numbers refer to the \href{https://dwest.web.illinois.edu/pubs/slowcol.pdf}{authors' manuscript}.
+
+\bibitem{MPWa}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, \emph{Online paintability:
+the slow-coloring game}, \href{https://arxiv.org/abs/1507.06513v2}{arXiv:1507.06513v2},
+Section~5, p.~15. This version contains the earlier numerical comparison.
+
+\end{thebibliography}
+\end{document}

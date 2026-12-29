@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Cite this version of the project. Manas Agarwal directed the project. OpenAI Codex developed the mathematics and wrote the proof files and manuscript."
+title: "The order of the gap in balanced bipartite slow coloring"
+type: software
+authors:
+  - family-names: "Agarwal"
+    given-names: "Manas"
+    orcid: "https://orcid.org/0009-0008-1841-3619"
+version: "1.0.0"
+repository-code: "https://github.com/lostden/slow-coloring-gap"
+license: "Apache-2.0"
+abstract: "Matching bounds of order (n log² n)^(1/3) below 4n for K(n,n), rational-square ratios and uniform estimates for all positive part sizes. Paper and Lean 4 proofs."

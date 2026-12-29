@@ -1,0 +1,22 @@
+{
+  "title": "The order of the gap in balanced bipartite slow coloring",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Agarwal, Manas",
+      "affiliation": "Independent researcher, United States",
+      "orcid": "0009-0008-1841-3619"
+    }
+  ],
+  "description": "<p>We determine the order of 4n minus the sum-color cost of K(n,n), obtain the same order for square multiples of a common parameter, and prove uniform estimates valid for every pair of positive sizes.</p><p>Manas Agarwal directed this project. OpenAI Codex (GPT-6) developed the results, wrote the programs and Lean proofs, and drafted the manuscript.</p>",
+  "license": "Apache-2.0",
+  "keywords": [
+    "slow-coloring",
+    "combinatorial-games",
+    "bipartite-graphs",
+    "graph-theory",
+    "lean4",
+    "mathlib"
+  ],
+  "version": "1.0.0"
+}

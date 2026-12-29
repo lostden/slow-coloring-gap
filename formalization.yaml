@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The order of the gap in balanced bipartite slow coloring"
+  description: >-
+    For the slow-coloring game on K(n,n), we prove that the gap between
+    4n and the optimal score has order (n log^2 n)^(1/3). We prove the
+    same order for every fixed rational-square aspect ratio and give
+    bounds valid uniformly over all positive pairs of part sizes.
+  authors: ["Manas Agarwal"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Manas Agarwal"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C57", "05C15", "11J04"]
+
+sources:
+  - title: "The order of the gap in balanced bipartite slow coloring"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-gap/blob/main/paper/Gap.tex"
+    location: "Theorems 1, 2 and 3"
+    relationship: formalizes
+    note: >-
+      Companion preprint with finite inequalities, strategies and consequences.
+      See automation for the respective roles of the human director and Codex.
+  - title: "Online Paintability: The Slow-Coloring Game"
+    authors: ["Thomas Mahoney", "Gregory J. Puleo", "Douglas B. West"]
+    type: paper
+    id: "https://arxiv.org/abs/1507.06513v2"
+    location: "Section 5, p. 15"
+    relationship: background
+    note: "The early numerical fit for the gap is distinct from the leading-term conjecture."
+  - title: "Online sum-paintability: The slow-coloring game"
+    authors: ["Thomas Mahoney", "Gregory J. Puleo", "Douglas B. West"]
+    type: paper
+    id: "https://doi.org/10.1016/j.disc.2018.01.001"
+    location: "Section 5"
+    relationship: background
+    note: "The later version includes Hehui Wu's leading-term lower bound."
+  - title: "Slow coloring of complete bipartite graphs with one fixed part"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-bipartite/releases/tag/v1.0.0"
+    location: "Game definition, bipartite recurrence and Section 4"
+    relationship: adapts
+    note: >-
+      Fourteen modules are adapted under Apache 2.0 with a new namespace.
+      The earlier harmonic inequalities are proved locally in this project.
+
+status:
+  scope: >-
+    All finite score inequalities in the three theorems are formalized.
+    The order statements follow by elementary comparison of binary length
+    with logarithms. The numerical illustration and prior-work discussion
+    are outside the formal proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        The director requested new mathematical research, verified proofs,
+        manuscripts and dissemination. Codex selected the research questions.
+      tool_setup: >-
+        Literature searches, exact dynamic programs in C and Python, Lean 4,
+        Mathlib, Lake, local kernel replay and LaTeX.
+  notes: >-
+    Manas Agarwal directed this project. OpenAI Codex developed the arguments,
+    wrote the code and formal proofs and drafted the manuscript. Challenge.lean
+    has seven intentional placeholders outside the solution library.
+
+fidelity:
+  divergences: >-
+    Graph positions are finite sets. Win counts charges above vertex count.
+    Exact specifies the total score by optimal upper and lower guarantees.
+    The graph recurrence and its reduction to the two sizes are proved.
+    Cube-root inequalities are written as inequalities of cubes. The upper
+    bound in Theorem 3 takes the positive part after the harmonic offset.
+    Binary length is one plus Nat.log 2. Scale is the square root of twice
+    the argument, so the ratio of scales is the square root of the ratio.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Codex checked target types in separate Lean sessions, audited the axioms,
+    ran leanchecker, compared the mathematical statements with the manuscript
+    and ran finite computations. No independent human review is claimed.
+
+alignment:
+  namespace: "Gap"
+  statements:
+    - {source: "Game definition", lean: "Gap.exists_score", module: "Gap.Value", status: "proved"}
+    - {source: "Score recurrence", lean: "Gap.recurrence", module: "Gap.Value", status: "proved"}
+    - {source: "Harmonic numbers", lean: "Gap.harmonic_sum", module: "Gap.Uniform", status: "proved"}
+    - {source: "Theorem 1, balanced graphs", lean: "Gap.balanced_order", module: "Gap.Order", status: "proved"}
+    - {source: "Theorem 2, square ratios", lean: "Gap.square_order", module: "Gap.Squares", status: "proved"}
+    - {source: "Theorem 3, uniform cube-root lower bound", lean: "Gap.universal", module: "Gap.Universal", status: "proved"}
+    - {source: "Theorem 3, harmonic and uniform upper estimates", lean: "Gap.uniform", module: "Gap.Uniform", status: "proved"}
+
+acknowledgements: "Lean and Mathlib"
